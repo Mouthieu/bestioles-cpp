@@ -1,0 +1,309 @@
+@startuml Diagramme de Classes Final
+
+title Diagramme de Classes - Système Bestioles (Complet avec Naissances, Morts et Collisions)
+
+' ========== INTERFACES ==========
+interface IPrototype {
+    + {abstract} clone() : IPrototype*
+}
+
+interface IComportement {
+    + {abstract} analyze(Milieu&, Bestiole&) : void
+    + {abstract} clone() : IComportement*
+}
+
+' ========== CLASSE PRINCIPALE ==========
+class Bestiole {
+    - {static} AFF_SIZE : double
+    - {static} MAX_VITESSE : double
+    - {static} LIMITE_VUE : double
+    - {static} next : int
+    
+    - identite : int
+    - x, y : int
+    - cumulX, cumulY : double
+    - orientation : double
+    - vitesse : double
+    - couleur : T*
+    - gadgets[MAX_GADGETS] : Gadget*
+    
+    - probaCollisionFatale : double
+    - distVision : double
+    - angleVision : double
+    - distAudition : double
+    - camouflage : double
+    - probaClonage : double
+    
+    - age : int
+    - ageLimite : int
+    - vivant : bool
+    
+    - comportement : IComportement*
+    
+    + Bestiole()
+    + Bestiole(int id)
+    + Bestiole(const Bestiole&)
+    + ~Bestiole()
+    
+    + action(Milieu&) : void
+    + draw(UImg&) : void
+    + bouge(int, int) : void
+    + initCoords(int, int) : void
+    
+    + vieillir() : void
+    + estVivant() : bool
+    + mourir() : void
+    
+    + estEnCollision(const Bestiole&) : bool
+    + gererCollision() : void
+    
+    + equip(Gadget*) : void
+    + unequip() : void
+    
+    + clone() : Bestiole*
+    + distanceFrom(const Bestiole&) : double
+    + pointAt(const Bestiole&) : void
+    + jeTeVois(const Bestiole&) : bool
+    
+    + getters/setters...
+}
+
+' ========== ENVIRONNEMENT ==========
+class Milieu {
+    - {static} white[] : T
+    - width, height : int
+    - listeBestioles : vector<Bestiole*>
+    - bestiolesEnAttente : vector<Bestiole*>
+    - gestionNaissances : GestionNaissances*
+    - logFile : ofstream
+    
+    - nbMortsVieillesse : int
+    - nbMortsCollision : int
+    - nbNaissancesAleatoires : int
+    - nbNaissancesClonage : int
+    
+    + Milieu(int, int)
+    + ~Milieu()
+    
+    + step() : void
+    + addMember(Bestiole*) : void
+    + addMemberClonage(Bestiole*) : void
+    + addMemberInitial(Bestiole*) : void
+    + removeBestiole(Bestiole*) : void
+    
+    + gererMorts() : void
+    + detecterEtGererCollisions() : void
+    
+    + getVoisins(const Bestiole&) : vector<Bestiole*>
+    + nbVoisins(const Bestiole&) : int
+    + getBestiole(int) : Bestiole*
+    
+    + getWidth() : int
+    + getHeight() : int
+    + getGestionNaissances() : GestionNaissances*
+}
+
+class Aquarium {
+    - flotte : Milieu*
+    - delay : int
+    
+    + Aquarium(int, int, int)
+    + ~Aquarium()
+    + getMilieu() : Milieu&
+    + run() : void
+}
+
+class GestionNaissances {
+    - tauxNaissanceGlobal : double
+    - nombrePopulationInitiale : int
+    - distributionComportements : map<string, double>
+    - distributionGadgets : map<string, double>
+    
+    - probaCollisionFatale : double
+    - ageMax : int
+    - probaClonage : double
+    
+    - vitesseMin, vitesseMax : double
+    - angleVisionMin, angleVisionMax : double
+    - distVisionMin, distVisionMax : double
+    - distAuditionMin, distAuditionMax : double
+    - camouflageMin, camouflageMax : double
+    
+    + GestionNaissances(string configFile)
+    + ~GestionNaissances()
+    
+    + genererNaissances(Milieu&) : void
+    + creerBestioleAleatoire() : Bestiole*
+    + getNombrePopulationInitiale() : int
+    
+    - choisirComportementAleatoire() : string
+    - choisirGadgetAleatoire() : string
+    - creerBestioleAleatoire(string) : Bestiole*
+    - chargerConfiguration(string) : void
+    - randomDouble(double, double) : double
+    - randomInt(int, int) : int
+}
+
+' ========== COMPORTEMENTS ==========
+class Gregaire {
+    + analyze(Milieu&, Bestiole&) : void
+    + clone() : Gregaire*
+}
+
+class Peureuse {
+    + analyze(Milieu&, Bestiole&) : void
+    + clone() : Peureuse*
+}
+
+class Prevoyante {
+    + analyze(Milieu&, Bestiole&) : void
+    + clone() : Prevoyante*
+}
+
+class Kamikaze {
+    + analyze(Milieu&, Bestiole&) : void
+    + clone() : Kamikaze*
+}
+
+class TDI {
+    - currentBehavior : IComportement*
+    - lastChangeTime : time_point
+    - changeDuration : seconds
+    
+    + TDI()
+    + ~TDI()
+    + analyze(Milieu&, Bestiole&) : void
+    + clone() : TDI*
+}
+
+' ========== GADGETS ==========
+abstract class Gadget {
+    # name : string
+    # config : CSimpleIniA*
+    
+    + {abstract} apply(Bestiole*) : void
+    + {abstract} draw(UImg*, Bestiole*) : void
+    + {abstract} clone() : Gadget*
+    + getName() : string
+    + setName(string) : void
+}
+
+class Yeux {
+    - distVisionCoeff : float
+    - angleVisionCoeff : float
+    
+    + apply(Bestiole*) : void
+    + draw(UImg*, Bestiole*) : void
+    + clone() : Yeux*
+}
+
+class Oreilles {
+    - distAuditionCoeff : float
+    
+    + apply(Bestiole*) : void
+    + draw(UImg*, Bestiole*) : void
+    + clone() : Oreilles*
+}
+
+class Nageoire {
+    - vitesseCoeff : float
+    
+    + apply(Bestiole*) : void
+    + draw(UImg*, Bestiole*) : void
+    + clone() : Nageoire*
+}
+
+class Carapace {
+    - vitesseCoeff : float
+    - probaCollisionFataleCoeff : float
+    
+    + apply(Bestiole*) : void
+    + draw(UImg*, Bestiole*) : void
+    + clone() : Carapace*
+}
+
+class Geely {
+    - camouflageCoeff : float
+    
+    + apply(Bestiole*) : void
+    + draw(UImg*, Bestiole*) : void
+    + clone() : Geely*
+}
+
+' ========== RELATIONS ==========
+
+' Héritage
+IComportement <|.. Gregaire
+IComportement <|.. Peureuse
+IComportement <|.. Prevoyante
+IComportement <|.. Kamikaze
+IComportement <|.. TDI
+
+IPrototype <|.. Bestiole
+
+Gadget <|-- Yeux
+Gadget <|-- Oreilles
+Gadget <|-- Nageoire
+Gadget <|-- Carapace
+Gadget <|-- Geely
+
+' Composition / Agrégation
+Aquarium *-- Milieu : contient
+Milieu o-- "0..*" Bestiole : gère
+Milieu *-- GestionNaissances : utilise
+Bestiole o-- "0..1" IComportement : a un
+Bestiole o-- "0..4" Gadget : équipé de
+
+' Dépendances
+GestionNaissances ..> Bestiole : crée
+GestionNaissances ..> IComportement : instancie
+GestionNaissances ..> Gadget : instancie
+Milieu ..> Bestiole : détecte collisions
+
+' Notes
+note right of Bestiole
+  **Pattern Prototype**
+  Clone profond avec comportement
+  et gadgets clonés
+  
+  **Gestion vie/mort**
+  - Vieillissement: age++
+  - Mort vieillesse: age >= ageLimite
+  - Mort collision: probaCOllision
+  
+  **Clonage**
+  - 10% par défaut (config.ini)
+  - Clone naît à age=0
+end note
+
+note right of Milieu
+  **Statistiques CSV**
+  Temps, NbBestioles,
+  MortsVieillesse, MortsCollision,
+  NaissancesAleatoires, NaissancesClonage
+  
+  **Ordre step()**
+  1. Vieillissement
+  2. Morts vieillesse
+  3. Déplacements
+  4. Détection collisions
+  5. Morts collision
+  6. Affichage
+end note
+
+note right of GestionNaissances
+  **Configuration config.ini**
+  - Population initiale: 20
+  - Taux naissance: 0.5%
+  - Distributions comportements
+  - Distributions gadgets
+  - Ranges caractéristiques
+end note
+
+note top of Carapace
+  Réduit probaCollisionFatale
+  par division (coeff = 2.0)
+  Protection contre collisions
+end note
+
+@enduml

@@ -1,0 +1,91 @@
+#include "Aquarium.h"
+#include "Milieu.h"
+#include "Bestiole.h"
+#include "Gadget.h"
+#include "gadgets/AllGadgets.h"
+
+#include <iostream>
+#include <cassert>
+
+using namespace std;
+
+int main()
+{
+   cout << "=== DEBUT DU TEST UNITAIRE : CLONAGE ===" << endl;
+
+   // -------------------------------------------------
+   // ETAPE 1 : Préparation de l'Original
+   // -------------------------------------------------
+   cout << "\n1. Creation de l'Original..." << endl;
+   Bestiole* bOriginal = new Bestiole();
+   
+   // On lui donne des stats reconnaissables
+   bOriginal->setVitesse(5.0); 
+   
+   // On lui ajoute des gadgets (Ex: Nageoire et Yeux)
+   // Note: Adapte selon les constructeurs de tes gadgets si besoin
+   Gadget* g1 = new Nageoire(); 
+   bOriginal->equip(g1);
+   
+   // Gadget* g2 = new Yeux(bOriginal); 
+   // bOriginal->equip(g2);
+
+   cout << "   -> Original cree. Vitesse: " << bOriginal->getVitesse() << endl;
+   cout << "   -> Adresse Couleur Original: " << bOriginal->getCouleurAddress() << endl;
+   cout << "   -> Description: " << bOriginal->toString() << endl;
+
+
+   // -------------------------------------------------
+   // ETAPE 2 : Le Clonage
+   // -------------------------------------------------
+   cout << "\n2. Clonage en cours..." << endl;
+   Bestiole* bClone = bOriginal->clone(); 
+
+   cout << "   -> Clone cree." << endl;
+   cout << "   -> Vitesse Clone (doit etre egale): " << bClone->getVitesse() << endl;
+   cout << "   -> Adresse Couleur Clone: " << bClone->getCouleurAddress() << endl;
+   cout << "   -> Description: " << bClone->toString() << endl;
+
+
+   // -------------------------------------------------
+   // ETAPE 3 : Verifications (Le moment de vérité)
+   // -------------------------------------------------
+   cout << "\n3. Verification de l'independance..." << endl;
+
+   // TEST A : Les couleurs sont-elles séparées ?
+   if (bOriginal->getCouleurAddress() == bClone->getCouleurAddress()) {
+       cout << "   [ERREUR FATALE] MEME ADRESSE MEMOIRE POUR LA COULEUR !" << endl;
+       cout << "   -> Le constructeur de copie fait une copie superficielle (Shallow Copy)." << endl;
+   } else {
+       cout << "   [OK] Les tableaux de couleur sont bien distincts." << endl;
+   }
+
+   // TEST B : Modifier l'original impacte-t-il le clone ?
+   cout << "   -> Modification de la vitesse de l'original a 0..." << endl;
+   bOriginal->setVitesse(0.0);
+
+   if (bClone->getVitesse() > 1.0) {
+       cout << "   [OK] Le clone a garde sa vitesse. Ils sont independants." << endl;
+   } else {
+       cout << "   [ERREUR] Le clone a ete modifie ! Ils partagent des pointeurs." << endl;
+   }
+
+
+   // -------------------------------------------------
+   // ETAPE 4 : Test de Destruction (Crash Test)
+   // -------------------------------------------------
+   cout << "\n4. Test de destruction..." << endl;
+   
+   cout << "   -> Destruction de l'Original..." << endl;
+   delete bOriginal;
+   cout << "   -> Original detruit avec succes." << endl;
+
+   cout << "   -> Destruction du Clone..." << endl;
+   // Si les gadgets sont mal copiés (pointeurs partagés), ça plantera ICI (Double Free)
+   delete bClone; 
+   cout << "   -> Clone detruit avec succes." << endl;
+
+   cout << "\n=== FIN DU TEST : SUCCES SI PAS DE CRASH ===" << endl;
+
+   return 0;
+}

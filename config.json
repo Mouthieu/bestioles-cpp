@@ -1,0 +1,54 @@
+{
+    "population": {
+        "nombre": 20,
+        "comportements": {
+            "gregaires": 0.2,
+            "peureuses": 0.5,
+            "prevoyante": 0.15,
+            "personnalite_multiple": 0.15
+        },
+        "gadgets": {
+            "carapace": 0.1,
+            "nageoires": 0.1,
+            "oreilles": 0.1,
+            "camouflage": 0.1,
+            "yeux": 0.1,
+            "none": 0.5
+        }
+    },
+    "naissance": 0.8,
+    "age_max": 80,
+    "clonage": 0.1,
+    "vitesse": {
+        "defaut": 2,
+        "min": 1,
+        "max": 5
+    },
+    "collision": {
+        "defaut": 0.3,
+        "min": 0,
+        "max": 1
+    },
+    "angle_vision": {
+        "defaut": 40,
+        "min": 20,
+        "max": 120
+    },
+    "distance_vision": {
+        "defaut": 70,
+        "min": 50,
+        "max": 200
+    },
+    "distance_audition": {
+        "defaut": 30,
+        "min": 30,
+        "max": 100
+    },
+    "camouflage": {
+        "defaut": 0,
+        "min": 0,
+        "max": 1
+    },
+    "carapace_max": 6,
+    "ralentissement_max": 2
+}

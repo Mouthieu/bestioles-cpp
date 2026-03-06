@@ -1,0 +1,87 @@
+@startuml
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam participantPadding 10
+skinparam boxPadding 10
+skinparam NoteBackgroundColor #FFFFA0
+skinparam NoteBorderColor #A0A000
+
+participant ":Milieu" as Client
+
+box "Bestiole Originale"
+    participant "bOrig : Bestiole" as Orig
+    participant "cOrig : Gregaire" as BehavOrig
+    participant "gOrig : Nageoire" as GadgOrig
+end box
+
+box "La Bestiole Copiée"
+    participant "bClone : Bestiole" as Clone
+    participant "cClone : Gregaire" as BehavClone
+    participant "gClone : Nageoire" as GadgClone
+end box
+
+Client -> Orig : action()
+activate Orig
+
+Orig -> Orig : clone()
+activate Orig
+
+create Clone
+Orig -> Clone : <<create>> (Constructeur de Copie)
+activate Clone
+
+
+group Copie des Attributs
+    Clone -> Clone : x=b.x, y=b.y, vitesse=b.vitesse...\nprobaCollision, camouflage, etc.
+end
+
+
+group Copie de la Couleur
+    Clone -> Clone : couleur = new T[3]
+    Clone -> Clone : memcpy(couleur, b.couleur)
+end
+
+group Copie du Comportement
+    Clone -> BehavOrig : clone()
+    activate BehavOrig
+    
+    create BehavClone
+    BehavOrig -> BehavClone : <<create>>
+    
+    BehavClone --> BehavOrig : return (Gregaire*)
+    BehavOrig --> Clone : return (Gregaire*)
+    deactivate BehavOrig
+    
+    Clone -> Clone : c = nouveau Comportement
+end
+
+group Copie des Gadgets
+    loop Pour i de 0 à MAX_GADGETS
+        opt si b.gadgets[i] != nullptr
+            Clone -> GadgOrig : clone()
+            activate GadgOrig
+            
+            create GadgClone
+            GadgOrig -> GadgClone : <<create>>
+            
+            GadgClone --> GadgOrig : return (Nageoire*)
+            GadgOrig --> Clone : return (Nageoire*)
+            deactivate GadgOrig
+            
+            Clone -> Clone : gadgets[i] = nouveau Gadget
+        else sinon
+            Clone -> Clone : gadgets[i] = nullptr
+        end
+    end
+end
+
+Clone --> Orig : return (*this)
+deactivate Clone
+
+Orig --> Orig : return (Bestiole*)
+deactivate Orig
+
+Orig -> Client : addMember( clone )
+deactivate Orig
+
+@enduml
